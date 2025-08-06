@@ -26,4 +26,25 @@ Not really. I initially expected the GPU version to be faster earlier around a 1
 but I was suprised that even at 5,000,000,000 it was not faster. Since the task was simple the overhead cost more then the parallel benefits unless we go very large scale.
 
 ## Julia Set Fractal
+1. Implemented a CUDA kernel to generate high-resolution Julia fractals.
+2. GPU computes each pixel’s convergence in parallel.
+3.Output image saved in PPM format (julia.ppm
 ![Julia Set Output](julia.png)
+## Technologies Used
+-CUDA for GPU parallelization 
+
+-C++17 for baseline comparison 
+
+-nvcc, Makefile, and PowerShell for builds + automation 
+
+-Timers: /usr/bin/time, Measure-Command in PowerShell 
+
+-PPM Output: Raw image writing with binary stream 
+## Takeaways 
+-CUDA can outperform CPU for memory-heavy or embarrassingly parallel tasks only after a certain threshold. 
+
+-Memory transfer + kernel launch overhead dominate small tasks. 
+
+-Profiling is essential for understanding cost vs benefit of GPU offload. 
+
+

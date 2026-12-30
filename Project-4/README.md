@@ -1,6 +1,8 @@
 # Project 4: CUDA Programming
 
-Two CUDA programs compared with CPU versions: a parallel `std::iota` and a fractal renderer.
+Two CUDA programs compared with single-threaded CPU versions: a fractal renderer and a parallel `std::iota`.
+
+**Result:** the GPU rendered the fractal **6.7x faster** than the CPU, but lost on `iota` at every size.
 
 ## Fractal renderer
 
@@ -8,11 +10,20 @@ Two CUDA programs compared with CPU versions: a parallel `std::iota` and a fract
 
 <img src="julia.png" alt="Mandelbrot set rendered with CUDA" width="512">
 
+| Version | Wall clock (s) |
+|---|---:|
+| CPU, single thread (Ryzen 5 5600H) | 0.721 |
+| GPU (RTX 3050 Laptop) | **0.107** |
+
+Each time is the median of three runs of the whole program, including startup and writing the image. The CPU and GPU images match in 99.86% of pixels. The rest differ because of small floating-point differences.
+
 The course named this program "Julia". Because it starts at `z = 0` and uses the pixel position as `c`, the image it draws is the Mandelbrot set. A Julia set would fix `c` and start `z` at the pixel position.
 
 ## `iota`: GPU vs CPU
 
 `iota` fills an array with consecutive values. `iota.cu` does this with a CUDA kernel, and `iota.cpp` uses the standard library.
+
+### Course server
 
 | Array length | GPU wall clock (s) | CPU wall clock (s) |
 |---:|---:|---:|
@@ -28,17 +39,29 @@ The course named this program "Julia". Because it starts at `z = 0` and uses the
 | 1,000,000,000 | 6.89 | 5.85 |
 | 5,000,000,000 | 48.15* | 37.17 |
 
-\* Recorded with a 32-bit index that overflows past about 2.1 billion elements, so this run did not fill the whole array. The kernel now uses a 64-bit index, but the timing has not been repeated.
+\* Recorded with a 32-bit index that overflows past about 2.1 billion elements, so this run did not fill the whole array. The kernel now uses a 64-bit index, but this size has not been timed again.
+
+### Laptop
+
+Run with the 64-bit index on a Ryzen 5 5600H and an RTX 3050 Laptop GPU (4 GB). Each time is the median of three runs. Larger arrays did not fit in GPU memory.
+
+| Array length | GPU wall clock (s) | CPU wall clock (s) |
+|---:|---:|---:|
+| 10 | 0.104 | 0.008 |
+| 1,000 | 0.111 | 0.010 |
+| 1,000,000 | 0.123 | 0.011 |
+| 5,000,000 | 0.125 | 0.017 |
+| 100,000,000 | 0.487 | 0.181 |
 
 ### Why the GPU did not win
 
-I expected the GPU to pull ahead at around a million elements, but the CPU was faster at every size.
+I expected the GPU to pull ahead at around a million elements, but the CPU was faster at every size on both machines.
 
-- **Startup cost:** even the smallest runs take about 0.2 seconds on the GPU.
+- **Startup cost:** even the smallest GPU runs take about 0.2 seconds on the server and 0.1 seconds on the laptop.
 - **Too little work:** `iota` does one addition per element, so there is little computation to speed up.
 - **Memory transfer:** the program copies the full array to the GPU and back. The first copy is unnecessary, because the kernel overwrites every value.
 
-The fractal is a better fit for a GPU: each pixel needs up to 1,000 iterations and only three bytes are copied back.
+The fractal is a better fit for a GPU, which is why it won there: each pixel needs up to 1,000 iterations and only three bytes are copied back.
 
 ## Build and run
 

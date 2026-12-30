@@ -7,7 +7,7 @@ Performance projects from CS-351 at Sonoma State University (Spring 2025, instru
 | [1: Hash benchmarking](Project-1/) | Five ways to read and hash the same data | Binary input ran about 20x faster than text parsing |
 | [2: Multithreaded hashing](Project-2/) | `std::thread` scaling and Amdahl's law | 8.24x speedup, peaking at 32 threads |
 | [3: Procedural WebGL](Project-3/) | Shapes generated entirely in a vertex shader | Triangle, polygon and rotating star with no vertex buffers |
-| [4: CUDA](Project-4/) | GPU `iota` and a fractal renderer | The CPU beat the GPU on `iota` at every size tested |
+| [4: CUDA](Project-4/) | GPU `iota` and a fractal renderer | The GPU rendered the fractal 6.7x faster than one CPU thread, but lost on `iota` |
 
 <img src="Project-4/julia.png" alt="Fractal rendered by the CUDA program" width="380"> <img src="Project-2/speedup.png" alt="Speedup vs thread count" width="560">
 

@@ -8,7 +8,7 @@
 #include "CudaCheck.h"
 
 using Count = size_t;
-using DataType = long;
+using DataType = long long; // 64-bit on both Linux and Windows
 
 const DataType DefaultStartValue = -6.0;
 const Count TestSize = 1'000'000'000;
@@ -29,7 +29,7 @@ void iota(size_t n, DataType* values, DataType startValue) {
 }
 
 int main(int argc, char* argv[]) {
-    Count numValues = argc > 1 ? std::stol(argv[1]) : TestSize;
+    Count numValues = argc > 1 ? std::stoll(argv[1]) : TestSize;
 
     std::vector<DataType> values(numValues);
 

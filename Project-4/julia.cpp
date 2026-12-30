@@ -1,6 +1,7 @@
 
 #include <complex>
 #include <fstream>
+#include <vector>
 
 //----------------------------------------------------------------------------
 //
@@ -85,7 +86,7 @@ int main() {
     Complex center = 0.5 * domain;
     Complex d(domain.real()/Width, domain.imag()/Height);
 
-    Color pixels[Height * Width];
+    std::vector<Color> pixels(Height * Width);
 
     for (auto y = 0; y < Height; ++y) {
         for (auto x = 0; x < Width; ++x) {
@@ -105,5 +106,5 @@ int main() {
 
     std::ofstream ppm("julia.ppm", std::ios::binary);
     ppm << "P6 " << Width << " " << Height << " " << 255 << "\n";
-    ppm.write(reinterpret_cast<const char*>(&pixels[0]), sizeof(pixels));
+    ppm.write(reinterpret_cast<const char*>(&pixels[0]), pixels.size() * sizeof(Color));
 }

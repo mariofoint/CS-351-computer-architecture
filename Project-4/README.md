@@ -50,4 +50,6 @@ make iota.gpu julia.gpu     # GPU versions, needs the CUDA Toolkit
 ./julia.gpu                 # writes julia.ppm
 ```
 
-`./runTrials.sh ./iota.gpu` runs the full set of `iota` sizes. If `julia.cpu` crashes on startup, raise the stack limit with `ulimit -s unlimited`, because it keeps the whole image on the stack.
+`./runTrials.sh ./iota.gpu` runs the full set of `iota` sizes.
+
+On Windows, double-click `run-windows.bat`. It builds everything with Visual Studio and the CUDA Toolkit, times both versions, and writes `results.md`.

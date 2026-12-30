@@ -12,6 +12,9 @@
 #ifndef __CUDACHECK_H__
 #define __CUDACHECK_H__
 
+#include <cstdio>
+#include <cstdlib>
+
 #ifdef DEBUG
   #define CUDA_CHECK_CALL(f) do { \
       auto err = (f); \

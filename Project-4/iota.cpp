@@ -5,14 +5,14 @@
 #include <vector>
 
 using Count = size_t;
-using DataType = long;
+using DataType = long long; // 64-bit on both Linux and Windows
 
 const DataType DefalutStartValue = -6.0;
 const Count TestSize = 1'000'000'000;
 const Count NumCheckValues = 500;
 
 int main(int argc, char* argv[]) {
-    Count numValues = argc > 1 ? std::stol(argv[1]) : TestSize;
+    Count numValues = argc > 1 ? std::stoll(argv[1]) : TestSize;
 
     std::vector<DataType> values(numValues);
 

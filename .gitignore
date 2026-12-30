@@ -14,3 +14,11 @@ Project-2/timed.txt
 # Editor and OS files
 .vscode/
 .DS_Store
+
+# Windows run output
+Project-4/*.exe
+Project-4/*.obj
+Project-4/*.exp
+Project-4/*.lib
+Project-4/run-log.txt
+Project-4/build-temp.bat

@@ -1,84 +1,37 @@
-# CS-351: Computer Architecture Projects  
-**Sonoma State University, Spring 2025**  
-**Instructor**: Dave Shreiner  
-**Student**: Mario Lucido
+# CS-351: Computer Architecture
 
----
-**CS-351: Computer Architecture Projects** – Benchmarked low-level C++ programs for memory and I/O efficiency, scaled hash functions across CPU threads using Amdahl’s Law, and implemented GPU acceleration using CUDA. Created procedural WebGL shaders and conducted end-to-end performance analysis of CPU vs GPU workloads.
+Performance projects from CS-351 at Sonoma State University (Spring 2025, instructor Dave Shreiner). They cover I/O and memory benchmarking, CPU threading, GPU shaders and CUDA.
 
-## Overview
+| Project | What it covers | Key result |
+|---|---|---|
+| [1: Hash benchmarking](Project-1/) | Five ways to read and hash the same data | Binary input ran about 20x faster than text parsing |
+| [2: Multithreaded hashing](Project-2/) | `std::thread` scaling and Amdahl's law | 8.24x speedup, peaking at 32 threads |
+| [3: Procedural WebGL](Project-3/) | Shapes generated entirely in a vertex shader | Triangle, polygon and rotating star with no vertex buffers |
+| [4: CUDA](Project-4/) | GPU `iota` and a fractal renderer | The CPU beat the GPU on `iota` at every size tested |
 
-This repository contains all major programming projects completed for **CS-351: Computer Architecture**, a systems-focused course exploring low-level performance, parallelism, and GPU computing. Each project is self-contained in its own folder and includes benchmarks, analysis, and source code.
+<img src="Project-4/julia.png" alt="Fractal rendered by the CUDA program" width="380"> <img src="Project-2/speedup.png" alt="Speedup vs thread count" width="560">
 
-These projects emphasize real-world systems engineering skills, including:
+## Built with
 
-- Benchmarking and profiling C/C++ code
-- Optimizing memory usage and I/O access
-- Applying Amdahl’s Law to multi-threaded scaling
-- Writing GPU-accelerated code using CUDA
-- Procedural graphics with WebGL + shaders
+C++20, CUDA, WebGL 2 and GLSL, Make, Bash, Python and Matplotlib
 
----
+## Getting started
 
-## Technologies Used
+Each folder has its own README with build steps.
 
-- **C++** — Low-level systems programming, benchmarking, memory management
-- **OpenMP** — Parallel CPU threading, applied Amdahl’s Law to multi-core performance
-- **CUDA** — GPU programming using:
-  - Custom CUDA kernels for parallel computation
-  - `__global__` functions for GPU execution
-  - Thread block configuration (`<<<grid, block>>>`)
-  - Device vs host memory management (`cudaMalloc`, `cudaMemcpy`)
-  - Profiling kernel performance using timers and analyzing speedups
-- **Makefiles** — Automation of compilation and benchmarking
-- **Shell Scripting** — Batch-run experiments and collect timing data
-- **WebGL / GLSL** — Procedural GPU rendering with vertex and fragment shaders
-- **Matplotlib & Google Sheets** — Graphing performance data and analyzing trends
+```bash
+git clone https://github.com/mariofoint/CS-351-computer-architecture.git
+cd CS-351-computer-architecture
+```
 
+- **Projects 1 and 2** need Linux, Make and a C++20 compiler. A 1,000-record sample, `Project-2/Data.bin`, is included.
+- **Project 3** runs in any browser that supports WebGL 2.
+- **Project 4** needs an NVIDIA GPU and the CUDA Toolkit for the `.gpu` programs. The `.cpu` versions need only a C++ compiler.
 
-- 
-## Projects
+## Credits
 
-### [Project 1: Hash Function Benchmarking](./Project-1/)
-Evaluates five C++ hash programs (`hash-00.cpp` to `hash-04.cpp`) using different I/O and memory strategies.  
-Benchmarks performance under default (`-g`) and optimized (`-O2`) compilation with detailed analysis.
+The course supplied starter code, including the Project 1 hash programs, the Project 2 threaded program, the Project 4 CPU versions and CUDA scaffolding, the Makefiles and helper headers. My work is the CUDA kernels, the shaders, the timing instrumentation, the benchmarks and the analysis.
 
-- Compared stack vs heap allocation
-- Used `mmap`, `ifstream`, and `scanf` variations
-- Highlighted performance bottlenecks like I/O and parsing
+## Author
 
- [Benchmark Spreadsheet](https://docs.google.com/spreadsheets/d/1tNG9vrWuLn6D0Co16cfZzOTQR_sw3dt_qCETI8RTG7U/edit?usp=sharing)
-
----
-
-### [Project 2: Multithreaded Hashing & Amdahl’s Law](./Project-2/)
-Parallelized the hashing computation across multiple threads to analyze scalability.  
-Applied Amdahl’s Law to calculate theoretical speedup and graphed real results.
-
-- Dynamic thread configuration (1–80 threads)
-- Used `std::thread` and timing instrumentation
-- Found diminishing returns due to synchronization and memory contention
-
-Speedup graph + full analysis included.
-
----
-
-### [Project 3: Procedural WebGL Geometry](./Project-3/)
-Explored procedural graphics using **WebGL + GLSL shaders** to generate and animate shapes in the browser.
-
-- Wireframe triangle, filled polygon, and rotating star
-- HTML + JavaScript + shader files (GLSL)
-- Demonstrates understanding of graphics pipelines and client GPU usage
-
----
-
-### [Project 4: CUDA Programming & GPU Benchmarks](./Project-4/)
-Implemented two CUDA programs:
-1. A parallel version of `std::iota`
-2. A Julia Set fractal renderer
-
-- Benchmarked CPU vs GPU performance across large data sizes
-- Learned about kernel launch overhead and memory transfer tradeoffs
-- Generated fractal image output (PNG, PPM)
-
-
+Mario Lucido · [Portfolio](https://mariofoint.github.io/)

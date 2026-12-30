@@ -20,11 +20,11 @@ int main(int argc, char* argv[]) {
     std::iota(std::begin(values), std::end(values), startValue);
 
     Count step = numValues / NumCheckValues;
-    for (int i = 6, n = 0; i < numValues && n < NumCheckValues; ++n, i += step) {
+    for (Count i = 6, n = 0; i < numValues && n < NumCheckValues; ++n, i += step) {
         DataType checkValue = startValue + static_cast<DataType>(i);
 
         if (values[i] != checkValue) {
-            std::cerr << "Values do not match for position " << i
+            std::cerr << "Values do not match for position " << i << ": "
                 << values[i] << " != " << checkValue << "\n";
             exit(EXIT_FAILURE);
         }

@@ -1,0 +1,16 @@
+# Compiled programs
+Project-1/hash-0[0-9]
+Project-2/hash-04
+Project-2/timed
+*.cpu
+*.gpu
+*.o
+
+# Program output
+hash-*.txt
+Project-2/timed.txt
+*.ppm
+
+# Editor and OS files
+.vscode/
+.DS_Store

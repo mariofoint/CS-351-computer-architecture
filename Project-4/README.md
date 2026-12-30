@@ -1,50 +1,53 @@
-# CS 351 — Project 4: CUDA Programming
+# Project 4: CUDA Programming
 
-## 👨‍💻 Project Objectives
+Two CUDA programs compared with CPU versions: a parallel `std::iota` and a fractal renderer.
 
-This project explores the use of NVIDIA CUDA to parallelize and accelerate computations on a GPU. We implemented two separate applications:
+## Fractal renderer
 
-1. A parallel version of the `std::iota` function.
-2. A GPU-accelerated renderer of a Julia set.
-## `iota` Function GPU vs. CPU
+`julia.cu` renders a 1024 x 1024 image with one GPU thread per pixel, in blocks of 32 x 32. Each thread iterates `z = z² + c` up to 1,000 times and picks a color from the number of steps it takes to escape.
 
-| Vector<br>Length | GPU Wall<br>Clock (s) | GPU User (s) | GPU Sys (s) | CPU Wall<br>Clock (s) | CPU User (s) | CPU Sys (s) |
-|:---------------:|-----------------------:|-------------:|------------:|-----------------------:|-------------:|------------:|
-| 10              | 0.28                   | 0.01         | 0.27        | 0.00                   | 0.00         | 0.00        |
-| 100             | 0.20                   | 0.01         | 0.19        | 0.00                   | 0.00         | 0.00        |
-| 1,000           | 0.20                   | 0.00         | 0.19        | 0.00                   | 0.00         | 0.00        |
-| 10,000          | 0.21                   | 0.00         | 0.20        | 0.00                   | 0.00         | 0.00        |
-| 100,000         | 0.20                   | 0.01         | 0.19        | 0.00                   | 0.00         | 0.00        |
-| 1,000,000       | 0.21                   | 0.01         | 0.19        | 0.00                   | 0.00         | 0.00        |
-| 5,000,000       | 0.24                   | 0.01         | 0.22        | 0.02                   | 0.00         | 0.02        |
-| 100,000,000     | 0.86                   | 0.16         | 0.70        | 0.59                   | 0.08         | 0.50        |
-| 500,000,000     | 3.51                   | 0.82         | 2.68        | 2.96                   | 0.43         | 2.52        |
-| 1,000,000,000   | 6.89                   | 1.64         | 5.24        | 5.85                   | 0.89         | 4.95        |
-| 5,000,000,000   | 48.15                  | 8.55         | 39.60       | 37.17                  | 6.38         | 30.79       |
-### Are the results what you expected? Speculate as to why it looks like CUDA isn't a great solution for this problem.
-Not really. I initially expected the GPU version to be faster earlier around a 1,000,000. I know CUDA has overhead for launching kernels and transfering memory 
-but I was suprised that even at 5,000,000,000 it was not faster. Since the task was simple the overhead cost more then the parallel benefits unless we go very large scale.
+<img src="julia.png" alt="Mandelbrot set rendered with CUDA" width="512">
 
-## Julia Set Fractal
-1. Implemented a CUDA kernel to generate high-resolution Julia fractals.
-2. GPU computes each pixel’s convergence in parallel.
-3.Output image saved in PPM format (julia.ppm
-![Julia Set Output](julia.png)
-## Technologies Used
--CUDA for GPU parallelization 
+The course named this program "Julia". Because it starts at `z = 0` and uses the pixel position as `c`, the image it draws is the Mandelbrot set. A Julia set would fix `c` and start `z` at the pixel position.
 
--C++17 for baseline comparison 
+## `iota`: GPU vs CPU
 
--nvcc, Makefile, and PowerShell for builds + automation 
+`iota` fills an array with consecutive values. `iota.cu` does this with a CUDA kernel, and `iota.cpp` uses the standard library.
 
--Timers: /usr/bin/time, Measure-Command in PowerShell 
+| Array length | GPU wall clock (s) | CPU wall clock (s) |
+|---:|---:|---:|
+| 10 | 0.28 | 0.00 |
+| 100 | 0.20 | 0.00 |
+| 1,000 | 0.20 | 0.00 |
+| 10,000 | 0.21 | 0.00 |
+| 100,000 | 0.20 | 0.00 |
+| 1,000,000 | 0.21 | 0.00 |
+| 5,000,000 | 0.24 | 0.02 |
+| 100,000,000 | 0.86 | 0.59 |
+| 500,000,000 | 3.51 | 2.96 |
+| 1,000,000,000 | 6.89 | 5.85 |
+| 5,000,000,000 | 48.15* | 37.17 |
 
--PPM Output: Raw image writing with binary stream 
-## Takeaways 
--CUDA can outperform CPU for memory-heavy or embarrassingly parallel tasks only after a certain threshold. 
+\* Recorded with a 32-bit index that overflows past about 2.1 billion elements, so this run did not fill the whole array. The kernel now uses a 64-bit index, but the timing has not been repeated.
 
--Memory transfer + kernel launch overhead dominate small tasks. 
+### Why the GPU did not win
 
--Profiling is essential for understanding cost vs benefit of GPU offload. 
+I expected the GPU to pull ahead at around a million elements, but the CPU was faster at every size.
 
+- **Startup cost:** even the smallest runs take about 0.2 seconds on the GPU.
+- **Too little work:** `iota` does one addition per element, so there is little computation to speed up.
+- **Memory transfer:** the program copies the full array to the GPU and back. The first copy is unnecessary, because the kernel overwrites every value.
 
+The fractal is a better fit for a GPU: each pixel needs up to 1,000 iterations and only three bytes are copied back.
+
+## Build and run
+
+```bash
+make iota.cpu julia.cpu     # CPU versions, any C++ compiler
+make iota.gpu julia.gpu     # GPU versions, needs the CUDA Toolkit
+
+./iota.gpu 1000000
+./julia.gpu                 # writes julia.ppm
+```
+
+`./runTrials.sh ./iota.gpu` runs the full set of `iota` sizes. If `julia.cpu` crashes on startup, raise the stack limit with `ulimit -s unlimited`, because it keeps the whole image on the stack.

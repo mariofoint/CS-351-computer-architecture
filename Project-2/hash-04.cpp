@@ -6,7 +6,6 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#include <barrier>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -42,18 +41,20 @@ int main(int argc, char *argv[]) {
 
     std::mutex getHashData;
     std::mutex storeHash;
-    std::barrier barrier(numThreads);
 
-    --numThreads;
-    for (size_t id = 0; id <= numThreads; ++id) {
-        std::thread t([&]() {
-            while (hashID < numHashes) {
+    std::vector<std::thread> threads;
+    for (size_t id = 0; id < numThreads; ++id) {
+        threads.emplace_back([&]() {
+            while (true) {
                 size_t numBytes;
                 size_t myHashID;
                 Bytes myHashData;
             
                 {
                     std::lock_guard lock{getHashData};
+                    // Checked under the lock, so that no thread can claim work
+                    //   past the last record
+                    if (hashID >= numHashes) { break; }
                     myHashID = hashID++;
                     numBytes = *reinterpret_cast<size_t *>(data);
                     myHashData = data + sizeof(numBytes);
@@ -69,16 +70,14 @@ int main(int argc, char *argv[]) {
                 }
 
                 {
-                    std::lock_guard{storeHash};
+                    std::lock_guard lock{storeHash};
                     hashes[myHashID] = hash;
                 }
             }
-
-            barrier.arrive_and_wait();
         });
-
-        id < numThreads ? t.detach() : t.join();
     }
+
+    for (auto& thread : threads) { thread.join(); }
 
         std::string outpath{argv[0]};
         outpath += ".txt";

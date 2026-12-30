@@ -5,9 +5,10 @@
 #include <iostream>
 #include <sys/mman.h>
 #include <unistd.h>
+#ifndef DATA_PATH
 #define DATA_PATH "."
+#endif
 
-#include <barrier>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -28,7 +29,7 @@ Type *loadData(const char *path) {
 }
 
 int main(int argc, char *argv[]) {
-	  Timer timer{"main program"};
+    Timer timer{"main program"};
     size_t numThreads = argc > 1 ? std::stol(argv[1]) : DefaultNumThreads;
 
     using Byte = unsigned char;
@@ -46,19 +47,21 @@ int main(int argc, char *argv[]) {
 
     std::mutex getHashData;
     std::mutex storeHash;
-    std::barrier barrier(numThreads);
 
-    --numThreads;
-     timer.elapsed();
-    for (size_t id = 0; id <= numThreads; ++id) {
-        std::thread t([&]() {
-            while (hashID < numHashes) {
+    std::vector<std::thread> threads;
+    timer.elapsed();
+    for (size_t id = 0; id < numThreads; ++id) {
+        threads.emplace_back([&]() {
+            while (true) {
                 size_t numBytes;
                 size_t myHashID;
                 Bytes myHashData;
             
                 {
                     std::lock_guard lock{getHashData};
+                    // Checked under the lock, so that no thread can claim work
+                    //   past the last record
+                    if (hashID >= numHashes) { break; }
                     myHashID = hashID++;
                     numBytes = *reinterpret_cast<size_t *>(data);
                     myHashData = data + sizeof(numBytes);
@@ -74,19 +77,20 @@ int main(int argc, char *argv[]) {
                 }
 
                 {
-                    std::lock_guard{storeHash};
+                    std::lock_guard lock{storeHash};
                     hashes[myHashID] = hash;
                 }
             }
-
-            barrier.arrive_and_wait();
         });
-
-        id < numThreads ? t.detach() : t.join();
     }
 
-        Timer{"results output"};
-	
+    for (auto& thread : threads) { thread.join(); }
+
+    {
+        // Named, so that it lives until the end of this block. An unnamed
+        //   Timer{...} is destroyed at once and times nothing.
+        Timer outputTimer{"results output"};
+
         std::string outpath{argv[0]};
         outpath += ".txt";
         std::ofstream output{outpath};
@@ -96,4 +100,5 @@ int main(int argc, char *argv[]) {
         }
 
         output.close();
+    }
 }

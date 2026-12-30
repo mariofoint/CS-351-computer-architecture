@@ -173,13 +173,7 @@ inline __device__ float magnitude(const Complex& z) { return z.magnitude(); }
 
 __global__
 void julia(Complex d, Complex center, Color* pixels) {
-    // Add your CUDA implementation of the Julia program here.
-    //
-    // Hint: this function should basically be the same thing as the body
-    //   of the two for loops in the C++ version.  If you're clever, which
-    //   means you choose your variable names well (just like Phil mentions)
-    //   you can pretty much drop in the CPU code, and then do the extra
-    //   CUDA bits
+    // Each thread computes one pixel
     int x = blockIdx.x * blockDim.x + threadIdx.x;
     int y = blockIdx.y * blockDim.y + threadIdx.y;
 
@@ -249,4 +243,7 @@ int main() {
     std::ofstream ppm("julia.ppm", std::ios::binary);
     ppm << "P6 " << Width << " " << Height << " " << 255 << "\n";
     ppm.write(reinterpret_cast<const char*>(&pixels[0]), numBytes);
+
+    delete [] pixels;
+    CUDA_CHECK_CALL(cudaFree(gpuPixels));
 }

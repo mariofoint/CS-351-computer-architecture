@@ -1,20 +1,36 @@
-# Project 1 – Hash Function Performance Evaluation
+# Project 1: Hash Function Benchmarking
 
-## Summary
-This project benchmarks five versions of a hash program (`hash-00` to `hash-04`) that each compute 1,000,000 hashes using different file input and memory allocation strategies. We compare their performance under default (`-g`) and optimized (`-O2`) compilation settings.
+Five C++ programs compute the same 1,000,000 hashes but read the data and manage memory differently. All five produce identical output, so the timing differences come from input and memory handling alone.
 
-## Benchmark Results
-https://docs.google.com/spreadsheets/d/1tNG9vrWuLn6D0Co16cfZzOTQR_sw3dt_qCETI8RTG7U/edit?usp=sharing 
+## Results
 
-## Analysis & Discussion
-### What operation accounts for most of `hash-00`'s runtime?
-The >> operation in hash-00 reads values from Data.txt one at a time in ASCII format. This results in very slow performance due to heavy I/O overhead and costly string parsing. Most of the runtime is spent reading and converting text to numbers, not on hashing itself. Even with -O2 optimization, the speed does not improve significantly because the bottleneck is in file I/O, which compiler optimizations can't eliminate.
-### hash-01 and hash-02 both dynamically allocate memory for each hash computation. Is there much difference time-wise between their two allocation methods?
-**A Bit.** Although the difference is much smaller with optimization, heap allocation in hash-01 is still a little slower than stack allocation in hash-02.
-### Is there an appreciable speed difference with `hash-03`?
-**No.** While `hash-03` avoids dynamic memory allocation by using a fixed-size stack array, its performance is very similar to `hash-02`, which uses `alloca()`.  
-### Why is `hash-04`'s memory usage so much larger?
-Beacause of mmap the operating system loads the entire file into memor, and because it's mapped rather than read in parts the memory usage is high.
-### What other compiler options did you try, and did they help at all?
--O3 did not make much of a diffrence a little faster on some but in range 
--funroll-loops also did not make much of a diffrence
+| Program | Input | Buffer | `-g` (s) | `-O2` (s) | Peak memory, `-O2` |
+|---|---|---|---:|---:|---:|
+| `hash-00` | Text, `ifstream >>` | None | 348.98 | 337.42 | 2.9 MB |
+| `hash-01` | Binary, `ifstream::read` | Heap (`new`) | 17.93 | 7.99 | 2.9 MB |
+| `hash-02` | Binary, `ifstream::read` | Stack (`alloca`) | 15.77 | 8.33 | 3.5 MB |
+| `hash-03` | Binary, `ifstream::read` | Fixed stack array | 16.32 | 8.25 | 3.5 MB |
+| `hash-04` | Binary, `mmap` | Memory-mapped file | **14.44** | **7.45** | 5.0 GB |
+
+Times are wall-clock seconds from one run each. Raw output is in [`timing-results.txt`](timing-results.txt) and [`timing-O2.txt`](timing-O2.txt), with charts in the [benchmark spreadsheet](https://docs.google.com/spreadsheets/d/1tNG9vrWuLn6D0Co16cfZzOTQR_sw3dt_qCETI8RTG7U/edit?usp=sharing).
+
+## Analysis
+
+- **Text parsing dominates `hash-00`.** It spends 342 of its 349 seconds in user time, so the cost is converting text to numbers rather than waiting on the disk. Optimizing the program's own code barely helps, because the work happens inside the standard library.
+- **Binary input is the biggest win.** Switching from text to binary cut the `-g` time from 349 to 18 seconds.
+- **Allocation strategy matters little.** Heap allocation was about 2 seconds slower than `alloca` without optimization. With `-O2`, the three buffered versions were within 0.35 seconds of each other.
+- **`mmap` is fastest but shows the highest memory use.** The mapped file's pages count toward the process's resident memory as they are read. They are file-backed, so the operating system can reclaim them.
+- **Higher optimization levels added little.** `-O3` and `-funroll-loops` made no meaningful difference over `-O2`.
+
+## Build and run
+
+The full dataset lives on the course server. To try the binary versions with the included sample:
+
+```bash
+make DATA_PATH='"\"../Project-2\""' hash-01 hash-02 hash-03 hash-04
+./hash-04        # writes hash-04.txt
+```
+
+`hash-00` needs a text version of the data, `Data.txt`, which is not included.
+
+With the full dataset, `run-all.sh` times the current build and `run-O2.sh` rebuilds with `-O2` first.
